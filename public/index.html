@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VSTech</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    /* Background Gradient */
+    body {
+      background: linear-gradient(135deg, #f0f4ff, #e0f7fa);
+      min-height: 100vh;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* Header / Navbar */
+    .navbar-brand {
+      font-weight: bold;
+      color: #fff;
+    }
+
+    /* Product Cards */
+    .product-card {
+  background: #fff;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,.1);
+  display: flex;
+  flex-direction: column;
+  transition: transform .2s ease, box-shadow .2s ease;
+  height: 100%; /* ensures uniform height in the row */
+}
+
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0,0,0,.15);
+}
+
+.product-card img {
+  height: 140px; /* shorter image for mobile */
+  width: 100%;
+  object-fit: contain;
+  background-color: #f8f9fa;
+}
+
+@media (min-width: 576px) {
+  .product-card img {
+    height: 160px; /* slightly taller on small tablets */
+  }
+}
+
+@media (min-width: 768px) {
+  .product-card img {
+    height: 180px; /* medium screens */
+  }
+}
+
+@media (min-width: 992px) {
+  .product-card img {
+    height: 200px; /* large screens */
+  }
+}
+
+.product-card .card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 8px 10px; /* slightly reduced padding */
+}
+
+.product-card .card-title {
+  font-size: 0.95rem; /* slightly smaller text on mobile */
+  font-weight: 600;
+  line-height: 1.2;
+  height: 2.2em; /* adjust height to match text size */
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+
+.product-card .card-text {
+  font-size: 0.85rem; /* slightly smaller price text */
+  margin-bottom: 6px;
+}
+
+
+    /* Buttons */
+    .navbar .btn-dark {
+    
+      background-color: #28a745;
+      border: none;
+      color: white;
+      transition: 0.3s;
+    }
+
+    .navbar .btn-dark:hover {
+      background-color: #218838;
+    }
+
+    .btn-primary {
+      background-color: #007bff;
+      border: none;
+      transition: 0.3s;
+    }
+
+    .btn-primary:hover {
+      background-color: #0056b3;
+    }
+
+    .btn-outline-success {
+      border-radius: 8px;
+    }
+
+    /* Cart Modal */
+    .modal-content {
+      border-radius: 12px;
+    }
+
+    .modal-header {
+      background: #007bff;
+      color: white;
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    .list-group-item {
+      border-radius: 8px;
+      margin-bottom: 5px;
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 50px;
+      padding: 15px;
+      text-align: center;
+      background: #2c3e50;
+      color: white;
+      border-radius: 12px 12px 0 0;
+    }
+
+    /* Custom Vertical Hamburger Icon */
+    .custom-toggler span {
+      display: block;
+      width: 25px;
+      height: 3px;
+      background: white;
+      margin: 4px 0;
+      transition: 0.4s;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+  <div class="container">
+    <!-- Logo & Company Name -->
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <img src="image.png" alt="VSTech Logo" style="height:40px; margin-right:10px;">
+      <span>VSTech</span>
+    </a>
+
+
+    <!-- Navbar links -->
+     <div class="d-flex ms-auto align-items-center">
+      <button class="btn btn-dark ms-3" onclick="viewCart()">🛍 Cart (<span id="cartCount">0</span>)</button>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-5">
+  <!-- Search & Filter -->
+  <div class="row mb-4">
+    <div class="col-md-6 mb-2">
+      <input type="text" id="search" class="form-control shadow-sm" placeholder="🔍 Search products...">
+    </div>
+    <div class="col-md-4 mb-2">
+      <select id="filter" class="form-select shadow-sm">
+        <option value="all">All Categories</option>
+        <option value="Laptop">Laptop</option>
+        <option value="Smartphone">Smartphone</option>
+        <option value="Accessories">Accessories</option>
+        <option value="Audio">Audio</option>
+        <option value="Camera">Camera</option>
+        <option value="Wearable">Wearable</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Product Grid -->
+  <div class="row" id="productGrid"></div>
+
+  <!-- Cart Modal -->
+  <div class="modal fade" id="cartModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-content shadow-lg">
+        <div class="modal-header">
+          <h5 class="modal-title">Your Cart</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <ul class="list-group" id="cartItems"></ul>
+          <h5 class="mt-3">Total: ₹<span id="cartTotal">0</span></h5>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button class="btn btn-success" onclick="checkout()">Checkout</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer>
+  <p>© 2025 VSTech Shop | Crafted with ❤️</p>
+</footer>
+
+<!-- Firebase & JS -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
+  import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDAM2-INJIMl0tVnCr_PxN_ZML1mtO_BDM",
+    authDomain: "vstech-shop.firebaseapp.com",
+    projectId: "vstech-shop",
+    storageBucket: "vstech-shop.fbasestorage.app",
+    messagingSenderId: "499900235020",
+    appId: "1:499900235020:web:cc7c4ba145047904ec9d29"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const grid = document.getElementById("productGrid");
+  const search = document.getElementById("search");
+  const filter = document.getElementById("filter");
+  const cartCount = document.getElementById("cartCount");
+  const cartItems = document.getElementById("cartItems");
+  const cartTotal = document.getElementById("cartTotal");
+
+  window.products = [];
+  window.cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  async function loadProducts() {
+    const snap = await getDocs(collection(db, "products"));
+    window.products = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+    renderProducts();
+    updateCartCount();
+  }
+
+  function renderProducts() {
+    const query = search.value.toLowerCase();
+    const cat = filter.value;
+    grid.innerHTML = "";
+
+    window.products
+      .filter(p => p.visible !== false)
+      .filter(p => p.name.toLowerCase().includes(query))
+      .filter(p => cat === "all" || p.category === cat)
+      .forEach(p => {
+        grid.innerHTML += `
+          <div class="col-6 col-sm-6 col-md-3 col-lg-3 mb-4">
+            <div class="card product-card shadow-sm">
+              <img src="${p.image}" class="card-img-top" alt="${p.name}">
+              <div class="card-body">
+                <h5 class="card-title">${p.name}</h5>
+                <p class="card-text text-primary fw-bold">₹${p.price.toLocaleString("en-IN")}</p>
+                <p class="text-muted">${p.category}</p>
+                <button class="btn btn-primary w-100 mb-2" onclick="addToCart('${p.id}')">Add to Cart</button>
+                <a href="${p.link}" target="_blank" class="btn btn-outline-success w-100">Buy Now</a>
+              </div>
+            </div>
+          </div>`;
+      });
+  }
+
+  window.addToCart = function(id) {
+    const product = window.products.find(p => p.id === id);
+    window.cart.push(product);
+    localStorage.setItem("cart", JSON.stringify(window.cart));
+    updateCartCount();
+    alert("✅ Added to cart!");
+  };
+
+  function updateCartCount() {
+    cartCount.textContent = window.cart.length;
+  }
+
+  window.viewCart = function() {
+    cartItems.innerHTML = "";
+    let total = 0;
+    window.cart.forEach((item, i) => {
+      total += item.price;
+      cartItems.innerHTML += `
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          ${item.name} - ₹${item.price.toLocaleString("en-IN")}
+          <button class="btn btn-sm btn-danger" onclick="removeFromCart(${i})">Remove</button>
+        </li>`;
+    });
+    cartTotal.textContent = total.toLocaleString("en-IN");
+    new bootstrap.Modal(document.getElementById("cartModal")).show();
+  };
+
+  window.removeFromCart = function(index) {
+    window.cart.splice(index, 1);
+    localStorage.setItem("cart", JSON.stringify(window.cart));
+    viewCart();
+    updateCartCount();
+  };
+
+  window.checkout = function() {
+    alert("🛒 Checkout not implemented yet.");
+  };
+
+  search.addEventListener("input", renderProducts);
+  filter.addEventListener("change", renderProducts);
+
+  loadProducts();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
